@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title></title>
+</head>
+<body>
+
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Océan Bleu - Boutique Premium</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* Palette Premium "Deep Ocean" */
+            --primary: #00c6ff;
+            --primary-gradient: linear-gradient(135deg, #00c6ff 0%, #0072ff 100%);
+            --secondary: #0072ff;
+            --accent: #f59e0b;
+            --bg-body: #f8fafc;
+            --text-main: #0f172a;
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.5);
+            --card-shadow: 0 10px 40px -10px rgba(0, 114, 255, 0.2);
+            --glow: 0 0 20px rgba(0, 198, 255, 0.4);
+            --transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        body.dark-mode {
+            --bg-body: #020617; /* Presque noir */
+            --text-main: #f8fafc;
+            --glass-bg: rgba(15, 23, 42, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --card-shadow: 0 10px 40px -10px rgba(0, 0, 0, 0.5);
+            --glow: 0 0 20px rgba(0, 198, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            overflow-x: hidden;
+            transition: background-color 0.5s ease;
+            display: flex; flex-direction: column; min-height: 100vh;
+        }
+
+        main { flex: 1; position: relative; z-index: 2; }
+
+        /* --- SYSTÈME DE CHARGEMENT MODERNE (SPLASH SCREEN) --- */
+        #loader-screen {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: #0f172a; /* Fond sombre pro */
+            z-index: 9999;
+            display: flex; flex-direction: column;
+            justify-content: center; align-items: center;
+            transition: transform 0.8s cubic-bezier(0.77, 0, 0.175, 1), opacity 0.8s ease;
+        }
+
+        #loader-screen.hidden {
+            transform: translateY(-100%);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader-logo {
+            font-size: 3rem; font-weight: 800;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+            animation: logoPulse 2s infinite alternate;
+        }
+
+        .loader-bar-container {
+            width: 200px; height: 4px; background: rgba(255,255,255,0.1);
+            border-radius: 2px; overflow: hidden;
+        }
+
+        .loader-bar {
+            width: 0%; height: 100%;
+            background: var(--primary-gradient);
+            box-shadow: 0 0 10px #00c6ff;
+            transition: width 0.5s ease-out;
+        }
+
+        .loader-text {
+            margin-top: 15px; color: #94a3b8; font-size: 0.9rem; letter-spacing: 2px;
+            animation: fadeInOut 2s infinite;
+        }
+
+        @keyframes logoPulse { 0% { transform: scale(1); } 100% { transform: scale(1.05); } }
+        @keyframes fadeInOut { 0%, 100% { opacity: 0.5; } 50% { opacity: 1; } }
+
+        /* --- Canvas Bulles (Plus fines) --- */
+        #bubble-canvas {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none;
+        }
+
+        /* --- Navbar Glassmorphism --- */
+        .navbar {
+            background: var(--glass-bg); backdrop-filter: blur(20px) saturate(180%);
+            border-bottom: 1px solid var(--glass-border); transition: var(--transition);
+            padding: 15px 0; box-shadow: 0 4px 30px rgba(0, 0, 0, 0.05);
+        }
+        .navbar.scrolled { padding: 10px 0; background: rgba(255,255,255,0.9); }
+        body.dark-mode .navbar.scrolled { background: rgba(15, 23, 42, 0.9); }
+        
+        .navbar-brand { font-weight: 800; color: var(--secondary) !important; font-size: 1.5rem; }
+        body.dark-mode .navbar-brand { color: var(--primary) !important; }
+        
+        .nav-link { font-weight: 600; color: var(--text-main) !important; position: relative; padding: 5px 0 !important; margin: 0 10px; }
+        .nav-link::after {
+            content: ''; position: absolute; width: 0; height: 2px; bottom: 0; left: 0;
+            background: var(--primary-gradient); transition: width 0.3s; border-radius: 2px;
+        }
+        .nav-link:hover::after { width: 100%; }
+        .nav-link.active { color: var(--primary) !important; }
+
+        .search-container { position: relative; width: 260px; }
+        .search-input {
+            width: 100%; padding: 10px 15px 10px 45px; border-radius: 50px;
+            border: 1px solid var(--glass-border); background: rgba(255,255,255,0.6);
+            transition: var(--transition); font-size: 0.9rem;
+        }
+        .search-input:focus { background: #fff; outline: none; border-color: transparent; box-shadow: var(--glow); }
+        .search-icon { position: absolute; left: 15px; top: 50%; transform: translateY(-50%); color: var(--secondary); }
+
+        /* --- Layout & Reveal --- */
+        section { padding: 120px 0; min-height: 80vh; display: none; position: relative; }
+        section.active-section { display: block; }
+        
+        .reveal { opacity: 0; transform: translateY(50px); transition: all 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+
+        /* --- Hero Section Premium --- */
+        .hero {
+            background: radial-gradient(circle at top right, rgba(0, 198, 255, 0.15), transparent 40%),
+                        radial-gradient(circle at bottom left, rgba(0, 114, 255, 0.1), transparent 40%);
+            border-radius: 30px; padding: 100px 20px; margin-bottom: 60px;
+            border: 1px solid var(--glass-border); position: relative; overflow: hidden;
+            box-shadow: inset 0 0 50px rgba(0,0,0,0.02);
+        }
+        
+        .hero-title {
+            font-weight: 800; font-size: 3.5rem; line-height: 1.1;
+            background: var(--primary-gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin-bottom: 20px;
+        }
+
+        .btn-glow {
+            background: var(--primary-gradient); color: white; border: none;
+            padding: 12px 35px; border-radius: 50px; font-weight: 600;
+            box-shadow: 0 10px 20px rgba(0, 114, 255, 0.3); transition: var(--transition);
+            position: relative; overflow: hidden; z-index: 1;
+        }
+        .btn-glow::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent); z-index: -1;
+        }
+        .btn-glow:hover { transform: translateY(-3px); box-shadow: 0 15px 30px rgba(0, 114, 255, 0.5); }
+
+        .fish-swim { position: absolute; width: 100px; opacity: 0.5; animation: swim 20s linear infinite; filter: drop-shadow(0 10px 10px rgba(0,0,0,0.1)); }
+        @keyframes swim { 0% { left: -10%; top: 80%; transform: rotate(5deg); } 50% { left: 110%; top: 20%; transform: rotate(-5deg); } 100% { left: 110%; top: 80%; transform: rotate(5deg); } }
+
+        /* --- Produits (Cards Premium) --- */
+        .shop-filter-btn {
+            border: 1px solid var(--glass-border); background: var(--glass-bg); color: var(--text-main);
+            padding: 10px 25px; border-radius: 50px; margin: 5px; font-weight: 600;
+            transition: var(--transition);
+        }
+        .shop-filter-btn.active, .shop-filter-btn:hover {
+            background: var(--primary-gradient); color: white; border-color: transparent; box-shadow: var(--glow);
+        }
+
+        .product-card {
+            background: var(--glass-bg); backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border); border-radius: 24px;
+            overflow: hidden; transition: var(--transition); height: 100%; display: flex; flex-direction: column;
+            position: relative;
+        }
+        .product-card:hover {
+            transform: translateY(-12px) scale(1.02);
+            box-shadow: 0 20px 50px -10px rgba(0, 198, 255, 0.3);
+            border-color: rgba(0, 198, 255, 0.5);
+        }
+        
+        .product-img-wrapper { height: 240px; overflow: hidden; position: relative; background: #cbd5e1; cursor: zoom-in; }
+        .product-img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.7s ease; }
+        .product-card:hover .product-img { transform: scale(1.15); }
+        
+        .category-tag {
+            position: absolute; top: 15px; left: 15px; background: rgba(15, 23, 42, 0.8); color: white;
+            padding: 5px 12px; border-radius: 8px; font-size: 0.75rem; font-weight: 700;
+            backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .fav-btn {
+            position: absolute; top: 15px; right: 15px; background: rgba(255,255,255,0.9);
+            border-radius: 50%; width: 40px; height: 40px; display: flex; align-items: center; justify-content: center;
+            border: none; cursor: pointer; transition: var(--transition); z-index: 2; box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .fav-btn:hover { transform: scale(1.1) rotate(15deg); background: #fff; }
+        .fav-btn.active { color: #ef4444; }
+
+        .specs-list {
+            display: flex; justify-content: space-around; margin: 15px 0; padding: 12px;
+            background: rgba(255,255,255,0.4); border-radius: 12px; font-size: 0.8rem;
+            border: 1px solid rgba(255,255,255,0.5);
+        }
+        body.dark-mode .specs-list { background: rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.05); }
+        
+        .spec-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .spec-icon { font-size: 1.2rem; color: var(--secondary); margin-bottom: 4px; }
+        .spec-value { font-weight: 700; font-size: 0.9rem; }
+
+        .difficulty-badge { font-size: 0.7rem; padding: 3px 10px; border-radius: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+        .diff-easy { background: #dcfce7; color: #166534; }
+        .diff-medium { background: #fef9c3; color: #854d0e; }
+        .diff-hard { background: #fee2e2; color: #991b1b; }
+
+        .price-tag { font-size: 1.4rem; font-weight: 800; color: var(--secondary); }
+        body.dark-mode .price-tag { color: var(--primary); }
+
+        /* --- Floating Elements --- */
+        .cart-btn-wrapper { position: relative; }
+        .cart-badge {
+            position: absolute; top: -2px; right: -2px; background: #ef4444; color: white;
+            font-size: 0.7rem; font-weight: bold; width: 20px; height: 20px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            transform: scale(0); transition: transform 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55); box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+        .cart-badge.show { transform: scale(1); }
+
+        #scrollTopBtn {
+            position: fixed; bottom: 30px; right: 30px;
+            background: var(--secondary); color: white; width: 50px; height: 50px;
+            border-radius: 15px; display: flex; align-items: center; justify-content: center;
+            cursor: pointer; opacity: 0; pointer-events: none; transition: var(--transition);
+            box-shadow: 0 5px 20px rgba(0, 114, 255, 0.4); z-index: 990; border: none;
+        }
+        #scrollTopBtn.visible { opacity: 1; pointer-events: all; }
+        #scrollTopBtn:hover { background: var(--primary); transform: translateY(-5px); }
+
+        /* --- WhatsApp Pulse --- */
+        .whatsapp-float {
+            position: fixed; bottom: 30px; left: 30px;
+            background: #25d366; color: #fff;
+            border-radius: 50%; width: 65px; height: 65px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 35px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 1000; text-decoration: none; transition: all 0.3s ease;
+            animation: pulse-green 2s infinite;
+        }
+        .whatsapp-float:hover { transform: scale(1.1) rotate(10deg); background: #20b85a; }
+        @keyframes pulse-green { 0% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0.7); } 70% { box-shadow: 0 0 0 20px rgba(37, 211, 102, 0); } 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); } }
+
+        /* --- Footer Pro --- */
+        .cta-banner {
+            background: var(--primary-gradient); color: white; padding: 60px 0; margin-top: 80px;
+            text-align: center; position: relative; overflow: hidden;
+            box-shadow: 0 -10px 30px rgba(0, 198, 255, 0.3);
+        }
+        .cta-banner::before {
+            content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+            background: url('https://www.transparenttextures.com/patterns/cubes.png'); opacity: 0.15; animation: bgMove 20s linear infinite;
+        }
+        @keyframes bgMove { from { background-position: 0 0; } to { background-position: 50px 50px; } }
+
+        footer {
+            background: #0f172a; color: #e2e8f0; padding-top: 80px; padding-bottom: 30px;
+            border-top: 1px solid rgba(255,255,255,0.05); position: relative; z-index: 1;
+        }
+        footer h5 { color: var(--primary); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 25px; font-size: 0.95rem; }
+        footer a { color: #94a3b8; text-decoration: none; font-size: 1rem; display: flex; align-items: center; margin-bottom: 18px; transition: var(--transition); }
+        footer a i { margin-right: 15px; color: var(--primary); font-size: 1.3rem; transition: var(--transition); }
+        footer a:hover { color: white; transform: translateX(10px); }
+        footer a:hover i { color: #fff; transform: scale(1.2); }
+        .footer-bottom { border-top: 1px solid rgba(255,255,255,0.05); margin-top: 60px; padding-top: 25px; }
+
+        /* --- Modals --- */
+        .modal-content { 
+            background: var(--glass-bg); backdrop-filter: blur(25px) saturate(200%); 
+            border: 1px solid var(--glass-border); color: var(--text-main); border-radius: 20px; 
+        }
+        .cart-item { 
+            display: flex; align-items: center; justify-content: space-between; 
+            background: rgba(255,255,255,0.05); padding: 15px; border-radius: 12px; margin-bottom: 12px;
+            border: 1px solid var(--glass-border); transition: var(--transition);
+        }
+        .cart-item:hover { background: rgba(255,255,255,0.1); }
+        body.dark-mode .cart-item { background: rgba(0,0,0,0.2); border-color: rgba(255,255,255,0.05); }
+        .cart-item img { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; margin-right: 15px; }
+        .toast-container { z-index: 1060; }
+    </style>
+</head>
+<body>
+
+    <!-- SYSTÈME DE CHARGEMENT MODERNE -->
+    <div id="loader-screen">
+        <div class="loader-logo">
+            <i class="bi bi-droplet-half"></i> L'Océan Bleu
+        </div>
+        <div class="loader-bar-container">
+            <div class="loader-bar" id="loader-bar"></div>
+        </div>
+        <div class="loader-text">CHARGEMENT...</div>
+    </div>
+
+    <!-- Canvas Background -->
+    <canvas id="bubble-canvas"></canvas>
+
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg fixed-top" id="mainNav">
+        <div class="container">
+            <a class="navbar-brand" href="#" onclick="showSection('home')">
+                <i class="bi bi-droplet-half text-primary me-2"></i> L'Océan Bleu
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+                <ul class="navbar-nav align-items-center">
+                    <li class="nav-item"><a class="nav-link active" onclick="showSection('home')">Accueil</a></li>
+                    <li class="nav-item"><a class="nav-link" onclick="showSection('shop')">Boutique</a></li>
+                    
+                    <li class="nav-item d-none d-md-block ms-4">
+                        <div class="search-container">
+                            <i class="bi bi-search search-icon"></i>
+                            <input type="text" class="search-input" id="searchInput" placeholder="Rechercher un poisson...">
+                        </div>
+                    </li>
+
+                    <li class="nav-item ms-4">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" id="darkModeToggle">
+                            <label class="form-check-label"><i class="bi bi-moon-stars-fill fs-5"></i></label>
+                        </div>
+                    </li>
+                    <li class="nav-item ms-3 cart-btn-wrapper">
+                        <button class="btn btn-glow rounded-pill px-3 position-relative" data-bs-toggle="modal" data-bs-target="#cartModal">
+                            <i class="bi bi-cart3"></i>
+                            <span class="cart-badge" id="cart-count">0</span>
+                        </button>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Toast Notification -->
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        <div id="liveToast" class="toast align-items-center text-white bg-primary border-0 shadow" role="alert">
+            <div class="d-flex">
+                <div class="toast-body fw-medium" id="toast-message">
+                    <i class="bi bi-check-circle-fill me-2"></i> Produit ajouté !
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+
+    <main class="container" style="margin-top: 80px;">
+        
+        <!-- ACCUEIL -->
+        <section id="home" class="active-section">
+            <div class="hero text-center position-relative reveal">
+                <svg class="fish-swim" viewBox="0 0 512 512" fill="currentColor" style="color: var(--primary);">
+                    <path d="M469.6 226.9c-8.8-11.5-21.4-19.7-35.7-23.2-7.9-2-15.8-3-23.7-3H336c-2.1 0-4.1-.8-5.6-2.3l-33.1-33.1c-10.6-10.6-24.8-16.6-39.8-16.6H208c-14.2 0-25.8 11.6-25.8 25.8 0 14.2 11.6 25.8 25.8 25.8h56.6l27.9 27.9c3.8 3.8 8.9 5.9 14.2 5.9H410c5.7 0 11.2 2.2 15.3 6.1 10.1 9.6 10.5 25.6.8 35.7l-69 72.6c-3.9 4.1-9.3 6.4-14.9 6.4H306c-5.3 0-10.4-2.1-14.2-5.9l-27.9-27.9h-56.6c-14.2 0-25.8 11.6-25.8 25.8 0 14.2 11.6 25.8 25.8 25.8h49.5c15 0 29.2-5.9 39.8-16.6l33.1-33.1c1.5-1.5 3.5-2.3 5.6-2.3h74.2c8 0 15.8-1 23.7-3 14.3-3.5 26.9-11.7 35.7-23.2 18.8-24.6 18.8-58.6 0-83.2zM128 192H64c-17.7 0-32 14.3-32 32v64c0 17.7 14.3 32 32 32h64c17.7 0 32-14.3 32-32V224c0-17.7-14.3-32-32-32z"/>
+                </svg>
+                <h1 class="hero-title">L'Océan Bleu</h1>
+                <p class="lead mb-5 text-muted">L'excellence aquariophile au Gabon. Poissons rares, plantes luxuriantes.</p>
+                <div class="d-flex justify-content-center gap-4">
+                    <button class="btn btn-glow" onclick="showSection('shop')">
+                        Explorer la Collection
+                    </button>
+                    <button class="btn btn-outline-dark rounded-pill px-4 fw-bold border-2 border-opacity-25" onclick="scrollToFooter()" style="border-color: var(--secondary) !important; color: var(--secondary);">
+                        <i class="bi bi-envelope-paper-heart me-2"></i> Contactez-nous
+                    </button>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-5">
+                <div class="col-md-4 reveal">
+                    <div class="text-center p-5 rounded-4" style="background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--card-shadow);">
+                        <div class="bg-white rounded-circle d-inline-flex p-3 mb-3 shadow-sm">
+                            <i class="bi bi-search fs-2 text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold">Catalogue Intelligent</h5>
+                        <p class="small text-muted">Filtres avancés et recherche instantanée.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 reveal" style="transition-delay: 0.1s;">
+                    <div class="text-center p-5 rounded-4" style="background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--card-shadow);">
+                        <div class="bg-white rounded-circle d-inline-flex p-3 mb-3 shadow-sm">
+                            <i class="bi bi-heart fs-2 text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold">Qualité Premium</h5>
+                        <p class="small text-muted">Sélection rigoureuse de nos éleveurs.</p>
+                    </div>
+                </div>
+                <div class="col-md-4 reveal" style="transition-delay: 0.2s;">
+                    <div class="text-center p-5 rounded-4" style="background: var(--glass-bg); border: 1px solid var(--glass-border); box-shadow: var(--card-shadow);">
+                        <div class="bg-white rounded-circle d-inline-flex p-3 mb-3 shadow-sm">
+                            <i class="bi bi-truck fs-2 text-primary"></i>
+                        </div>
+                        <h5 class="fw-bold">Livraison Expert</h5>
+                        <p class="small text-muted">Emballage isotherme sécurisé.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- BOUTIQUE -->
+        <section id="shop">
+            <div class="text-center mb-5 reveal">
+                <span class="badge bg-primary bg-opacity-10 text-primary px-3 py-2 mb-2 rounded-pill fw-bold">NOS PRODUITS</span>
+                <h2 class="fw-bold display-6">Collection Exclusive</h2>
+                <p class="text-muted">Découvrez nos poissons, coraux et plantes</p>
+                
+                <div class="d-flex justify-content-center flex-wrap mt-4" id="filter-container">
+                    <button class="shop-filter-btn active" onclick="filterProducts('all', this)">Tout</button>
+                    <button class="shop-filter-btn" onclick="filterProducts('douce', this)">Eau Douce</button>
+                    <button class="shop-filter-btn" onclick="filterProducts('mer', this)">Eau de Mer</button>
+                    <button class="shop-filter-btn" onclick="filterProducts('plante', this)">Plantes</button>
+                </div>
+            </div>
+
+            <div class="row g-4" id="product-grid">
+                <!-- Injecté par JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- BOUTON WHATSAPP (VOS INFOS) -->
+    <a href="https://wa.me/24165341484?text=Bonjour,%20je%20suis%20intéressé%20par%20vos%20poissons%20!" class="whatsapp-float" target="_blank" title="Discuter sur WhatsApp">
+        <i class="bi bi-whatsapp"></i>
+    </a>
+
+    <!-- BANNIERE AVANT FOOTER -->
+    <div class="cta-banner">
+        <div class="container position-relative z-2">
+            <h2 class="fw-bold display-6 mb-3">Vous avez un projet d'aquarium ?</h2>
+            <p class="lead mb-4 opacity-75">Nos experts sont prêts à vous conseiller pour créer l'écosystème parfait.</p>
+            <button class="btn btn-light btn-lg rounded-pill fw-bold px-5 shadow" onclick="scrollToFooter()">
+                <i class="bi bi-chat-dots-fill me-2 text-success"></i> Démarrer une discussion
+            </button>
+        </div>
+    </div>
+
+    <!-- FOOTER (VOS INFOS) -->
+    <footer id="mainFooter">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-4 mb-5 mb-lg-0">
+                    <h4 class="fw-bold text-white mb-4 display-6">
+                        <i class="bi bi-droplet-half text-primary me-2"></i> L'Océan Bleu
+                    </h4>
+                    <p class="text-secondary mb-4">
+                        La référence en aquariophilie au Gabon. Nous apportons la beauté de l'océan directement chez vous avec un service client irréprochable.
+                    </p>
+                    <div class="d-flex gap-3">
+                        <a href="#" class="text-white fs-4"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="text-white fs-4"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="text-white fs-4"><i class="bi bi-tiktok"></i></a>
+                    </div>
+                </div>
+
+                <div class="col-lg-2 col-md-6 mb-5">
+                    <h5>Liens Rapides</h5>
+                    <ul class="list-unstyled d-flex flex-column gap-2">
+                        <li><a href="#" onclick="showSection('home')">Accueil</a></li>
+                        <li><a href="#" onclick="showSection('shop')">Boutique</a></li>
+                        <li><a href="#">CGV</a></li>
+                        <li><a href="#">Politique de confidentialité</a></li>
+                    </ul>
+                </div>
+
+                <div class="col-lg-6 col-md-6 mb-5">
+                    <h5>Contactez-nous</h5>
+                    <p class="text-secondary mb-4">Nous sommes disponibles pour répondre à toutes vos questions.</p>
+                    
+                    <ul class="list-unstyled">
+                        <li>
+                            <a href="mailto:ngakoussouimranv@gmail.com">
+                                <i class="bi bi-envelope-at-fill"></i>
+                                <div>
+                                    <span class="d-block small opacity-50">Email</span>
+                                    <span class="fw-bold text-white">ngakoussouimranv@gmail.com</span>
+                                </div>
+                            </a>
+                        </li>
+                        
+                        <li>
+                            <a href="https://wa.me/24165341484" target="_blank">
+                                <i class="bi bi-whatsapp"></i>
+                                <div>
+                                    <span class="d-block small opacity-50">WhatsApp</span>
+                                    <span class="fw-bold text-white">+241 65 34 14 84</span>
+                                </div>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="tel:+24165341484">
+                                <i class="bi bi-telephone-fill"></i>
+                                <div>
+                                    <span class="d-block small opacity-50">Téléphone</span>
+                                    <span class="fw-bold text-white">+241 65 34 14 84</span>
+                                </div>
+                            </a>
+                        </li>
+
+                        <li>
+                            <a href="https://maps.google.com" target="_blank">
+                                <i class="bi bi-geo-alt-fill"></i>
+                                <div>
+                                    <span class="d-block small opacity-50">Adresse</span>
+                                    <span class="fw-bold text-white">Libreville, Gabon</span>
+                                </div>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <div class="row align-items-center">
+                    <div class="col-md-6 text-center text-md-start">
+                        <p class="mb-0 small text-muted">&copy; 2023 L'Océan Bleu. Tous droits réservés.</p>
+                    </div>
+                    <div class="col-md-6 text-center text-md-end mt-3 mt-md-0">
+                         <span class="small text-muted">Design by AI</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODAL PANIER -->
+    <div class="modal fade" id="cartModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header border-bottom-0">
+                    <h5 class="modal-title fw-bold"><i class="bi bi-bag-check-fill me-2 text-primary"></i>Votre Panier</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="cart-items-container" class="mb-3">
+                        <p class="text-center text-muted py-5">Votre panier est vide...</p>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center border-top pt-4 mt-3">
+                        <span class="fw-bold fs-5">Total à payer :</span>
+                        <span class="fs-3 fw-bold text-primary" id="cart-total">0 FCFA</span>
+                    </div>
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Continuer mes achats</button>
+                    <button type="button" class="btn btn-glow rounded-pill" onclick="sendOrderByEmail()">
+                        <i class="bi bi-send-fill me-2"></i> Valider la commande
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DÉTAIL PRODUIT -->
+    <div class="modal fade" id="productModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header border-bottom-0">
+                    <h5 class="modal-title fw-bold" id="modalTitle">Nom du Produit</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <img src="" id="modalImg" class="img-fluid rounded-4 shadow-lg w-100" alt="Détail">
+                        </div>
+                        <div class="col-md-6 mt-4 mt-md-0 d-flex flex-column justify-content-center">
+                            <span class="badge bg-primary bg-opacity-10 text-primary w-fit mb-3 px-3 py-2" id="modalCat">CATÉGORIE</span>
+                            <h2 class="fw-bold mb-3" id="modalPrice">0 FCFA</h2>
+                            <p id="modalDesc" class="text-muted lead">Description...</p>
+                            <div class="specs-list mt-3 w-100">
+                                <div class="spec-item"><i class="bi bi-thermometer-half spec-icon"></i><span class="spec-value" id="modalTemp">--</span></div>
+                                <div class="spec-item"><i class="bi bi-droplet spec-icon"></i><span class="spec-value" id="modalPh">--</span></div>
+                            </div>
+                            <button class="btn btn-glow w-100 mt-4 fw-bold" id="modalAddBtn">
+                                <i class="bi bi-cart-plus me-2"></i> Ajouter au panier
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bouton Scroll Top -->
+    <button id="scrollTopBtn" onclick="scrollToTop()">
+        <i class="bi bi-arrow-up-short fs-3"></i>
+    </button>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // --- DONNÉES PRODUITS ---
+        const products = [
+            { id: 1, name: "Poisson Clown", category: "mer", price: 18000, img: "https://loremflickr.com/600/400/clownfish,anemone?lock=1", desc: "Le classique des récifs, vivant en symbiose avec les anémones.", specs: { temp: "24-27°C", ph: "8.1-8.4", difficulty: "Facile" } },
+            { id: 2, name: "Néon Bleu", category: "douce", price: 2500, img: "https://loremflickr.com/600/400/tetra,fish?lock=2", desc: "Poisson de banc idéal, bande bleue néon lumineuse.", specs: { temp: "20-26°C", ph: "6.0-7.0", difficulty: "Facile" } },
+            { id: 3, name: "Betta Combattant", category: "douce", price: 9500, img: "https://loremflickr.com/600/400/betta,fish?lock=3", desc: "Nageoires majestueuses. Mâle à garder seul.", specs: { temp: "24-28°C", ph: "6.5-7.5", difficulty: "Facile" } },
+            { id: 4, name: "Discus Royal", category: "douce", price: 35000, img: "https://loremflickr.com/600/400/discus,fish?lock=4", desc: "Le roi de l'eau douce. Requiert une eau très pure.", specs: { temp: "28-30°C", ph: "6.0-6.5", difficulty: "Expert" } },
+            { id: 5, name: "Chirurgien Bleu", category: "mer", price: 28000, img: "https://loremflickr.com/600/400/bluetang,fish?lock=5", desc: "Nageur actif et coloré, parfait pour les grands bacs.", specs: { temp: "24-28°C", ph: "8.0-8.4", difficulty: "Moyen" } },
+            { id: 6, name: "Corydoras Panda", category: "douce", price: 4500, img: "https://loremflickr.com/600/400/corydoras,fish?lock=6", desc: "Poisson de fond pacifique, vit en groupe.", specs: { temp: "22-26°C", ph: "6.0-7.5", difficulty: "Facile" } },
+            { id: 7, name: "Corail Torch", category: "mer", price: 45000, img: "https://loremflickr.com/600/400/coral,reef?lock=7", desc: "Coraux LPS aux longs tentacules, très lumineux.", specs: { temp: "24-27°C", ph: "8.1-8.4", difficulty: "Moyen" } },
+            { id: 8, name: "Anubias Nana", category: "plante", price: 7000, img: "https://loremflickr.com/600/400/aquarium,plant?lock=8", desc: "Plante robuste se fixant sur les racines et pierres.", specs: { temp: "20-30°C", ph: "6.0-7.5", difficulty: "Facile" } }
+        ];
+
+        let cart = [];
+
+        // --- GESTION DU LOADER PRO ---
+        window.addEventListener('load', () => {
+            const loaderScreen = document.getElementById('loader-screen');
+            const loaderBar = document.getElementById('loader-bar');
+            
+            // Simulation de chargement fluide
+            setTimeout(() => { loaderBar.style.width = "50%"; }, 200);
+            setTimeout(() => { loaderBar.style.width = "100%"; }, 800);
+            
+            setTimeout(() => {
+                loaderScreen.classList.add('hidden'); // Slide up
+                
+                // Initialisation après le chargement
+                renderProducts('all');
+                initBubbles();
+                initDarkMode();
+                initScrollReveal();
+                initScrollTop();
+            }, 1200);
+        });
+
+        function renderProducts(filter) {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+            const searchVal = document.getElementById('searchInput')?.value.toLowerCase() || "";
+            let filtered = products.filter(p => {
+                const matchesCat = filter === 'all' || p.category === filter;
+                const matchesSearch = p.name.toLowerCase().includes(searchVal);
+                return matchesCat && matchesSearch;
+            });
+            if(filtered.length === 0) { grid.innerHTML = '<div class="col-12 text-center py-5"><h5 class="text-muted">Aucun résultat trouvé...</h5></div>'; return; }
+            filtered.forEach((p, index) => {
+                let diffClass = 'diff-easy';
+                if(p.specs.difficulty === 'Moyen') diffClass = 'diff-medium';
+                if(p.specs.difficulty === 'Expert') diffClass = 'diff-hard';
+                const card = document.createElement('div');
+                card.className = 'col-md-6 col-lg-3 reveal';
+                card.style.transitionDelay = `${index * 50}ms`;
+                card.innerHTML = `
+                    <div class="product-card h-100">
+                        <div class="product-img-wrapper" onclick="openProductModal(${p.id})">
+                            <span class="category-tag">${p.category === 'douce' ? 'Eau Douce' : p.category === 'mer' ? 'Eau de Mer' : 'Plante'}</span>
+                            <img src="${p.img}" class="product-img" loading="lazy" alt="${p.name}">
+                        </div>
+                        <div class="p-4 d-flex flex-column flex-grow-1">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <h5 class="fw-bold mb-0">${p.name}</h5>
+                                <span class="difficulty-badge ${diffClass}">${p.specs.difficulty}</span>
+                            </div>
+                            <div class="specs-list mb-3">
+                                <div class="spec-item"><i class="bi bi-thermometer-half spec-icon"></i><span class="spec-value">${p.specs.temp}</span></div>
+                                <div class="spec-item"><i class="bi bi-droplet spec-icon"></i><span class="spec-value">${p.specs.ph}</span></div>
+                            </div>
+                            <p class="small text-muted mb-4 flex-grow-1">${p.desc.substring(0, 70)}...</p>
+                            <div class="d-flex justify-content-between align-items-center mt-auto">
+                                <span class="price-tag">${p.price.toLocaleString()} F</span>
+                                <button class="btn btn-glow rounded-pill px-3 py-2 btn-sm" onclick="addToCart(${p.id})"><i class="bi bi-plus-lg"></i></button>
+                            </div>
+                        </div>
+                    </div>`;
+                grid.appendChild(card);
+            });
+            initScrollReveal(); 
+        }
+
+        function filterProducts(category, btnElement) {
+            if(document.getElementById('searchInput')) document.getElementById('searchInput').value = '';
+            if(btnElement) { document.querySelectorAll('.shop-filter-btn').forEach(btn => btn.classList.remove('active')); btnElement.classList.add('active'); }
+            renderProducts(category);
+        }
+
+        ['searchInput'].forEach(id => {
+            document.getElementById(id)?.addEventListener('input', () => { document.querySelectorAll('.shop-filter-btn').forEach(btn => btn.classList.remove('active')); renderProducts('all'); });
+        });
+
+        const productModal = new bootstrap.Modal(document.getElementById('productModal'));
+        function openProductModal(id) {
+            const p = products.find(x => x.id === id);
+            document.getElementById('modalTitle').textContent = p.name;
+            document.getElementById('modalImg').src = p.img;
+            document.getElementById('modalPrice').textContent = p.price.toLocaleString() + ' FCFA';
+            document.getElementById('modalDesc').textContent = p.desc;
+            document.getElementById('modalCat').textContent = p.category.toUpperCase();
+            document.getElementById('modalTemp').textContent = p.specs.temp;
+            document.getElementById('modalPh').textContent = p.specs.ph;
+            const btn = document.getElementById('modalAddBtn');
+            btn.onclick = () => { addToCart(p.id); productModal.hide(); };
+            productModal.show();
+        }
+
+        function addToCart(id) {
+            const product = products.find(p => p.id === id);
+            const existingItem = cart.find(item => item.id === id);
+            if (existingItem) existingItem.qty++; 
+            else cart.push({ ...product, qty: 1 });
+            updateCartUI();
+            showToast(`<b>${product.name}</b> ajouté !`);
+        }
+
+        function removeFromCart(id) { cart = cart.filter(item => item.id !== id); updateCartUI(); }
+
+        function changeQty(id, change) {
+            const item = cart.find(i => i.id === id);
+            if (item) { item.qty += change; if (item.qty <= 0) removeFromCart(id); else updateCartUI(); }
+        }
+
+        function updateCartUI() {
+            const countBadge = document.getElementById('cart-count');
+            const container = document.getElementById('cart-items-container');
+            const totalEl = document.getElementById('cart-total');
+            const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
+            countBadge.textContent = totalQty;
+            countBadge.classList.toggle('show', totalQty > 0);
+            if (cart.length === 0) { container.innerHTML = '<p class="text-center text-muted py-5">Votre panier est vide...</p>'; totalEl.textContent = '0 FCFA'; return; }
+            let html = ''; let total = 0;
+            cart.forEach(item => {
+                const itemTotal = item.price * item.qty; total += itemTotal;
+                html += `<div class="cart-item"><div class="d-flex align-items-center"><img src="${item.img}" alt="${item.name}"><div><div class="fw-bold">${item.name}</div><div class="text-primary small">${item.price.toLocaleString()} F x ${item.qty}</div></div></div><div class="d-flex align-items-center"><button class="btn btn-light border rounded-circle" onclick="changeQty(${item.id}, -1)"><i class="bi bi-dash"></i></button><span class="mx-3 fw-bold">${item.qty}</span><button class="btn btn-light border rounded-circle" onclick="changeQty(${item.id}, 1)"><i class="bi bi-plus"></i></button><button class="btn btn-link text-danger ms-2" onclick="removeFromCart(${item.id})"><i class="bi bi-trash"></i></button></div></div>`;
+            });
+            container.innerHTML = html;
+            totalEl.textContent = total.toLocaleString() + ' FCFA';
+        }
+
+        function sendOrderByEmail() {
+            if (cart.length === 0) return alert("Panier vide !");
+            const email = "ngakoussouimranv@gmail.com";
+            let body = "Bonjour, je souhaite passer commande :\n\n"; let total = 0;
+            cart.forEach(item => { const subtotal = item.price * item.qty; total += subtotal; body += `- ${item.name} (x${item.qty}) : ${subtotal.toLocaleString()} FCFA\n`; });
+            body += `\nTOTAL À PAYER : ${total.toLocaleString()} FCFA\n\nMerci de me confirmer la disponibilité.`;
+            window.location.href = `mailto:${email}?subject=Nouvelle Commande Site Web&body=${encodeURIComponent(body)}`;
+            bootstrap.Modal.getInstance(document.getElementById('cartModal')).hide();
+        }
+
+        function initScrollReveal() {
+            const reveals = document.querySelectorAll('.reveal');
+            const observer = new IntersectionObserver((entries) => { entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('active'); }); }, { threshold: 0.1 });
+            reveals.forEach(el => observer.observe(el));
+        }
+
+        function initScrollTop() {
+            const btn = document.getElementById('scrollTopBtn');
+            const nav = document.getElementById('mainNav');
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) btn.classList.add('visible');
+                else btn.classList.remove('visible');
+                if (window.scrollY > 50) nav.classList.add('scrolled');
+                else nav.classList.remove('scrolled');
+            });
+        }
+        function scrollToTop() { window.scrollTo({top: 0, behavior: 'smooth'}); }
+        function scrollToFooter() { document.getElementById('mainFooter').scrollIntoView({behavior: 'smooth'}); }
+
+        function showSection(id) {
+            document.querySelectorAll('section').forEach(s => s.classList.remove('active-section'));
+            document.getElementById(id).classList.add('active-section');
+            window.scrollTo(0, 0);
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            if(id === 'home') document.querySelectorAll('.nav-link')[0].classList.add('active');
+            if(id === 'shop') document.querySelectorAll('.nav-link')[1].classList.add('active');
+        }
+
+        function showToast(msg) {
+            document.getElementById('toast-message').innerHTML = `<i class="bi bi-check-circle-fill me-2"></i> ${msg}`;
+            new bootstrap.Toast(document.getElementById('liveToast')).show();
+        }
+
+        function initDarkMode() {
+            const toggle = document.getElementById('darkModeToggle');
+            if(localStorage.getItem('theme') === 'dark') { document.body.classList.add('dark-mode'); toggle.checked = true; }
+            toggle.addEventListener('change', (e) => { document.body.classList.toggle('dark-mode'); localStorage.setItem('theme', e.target.checked ? 'dark' : 'light'); });
+        }
+
+        function initBubbles() {
+            const canvas = document.getElementById('bubble-canvas');
+            const ctx = canvas.getContext('2d');
+            let w, h, particles = [];
+            const resize = () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; };
+            window.addEventListener('resize', resize); resize();
+            class Particle {
+                constructor() { this.reset(); }
+                reset() { this.x = Math.random() * w; this.y = h + Math.random() * 100; this.speed = 0.3 + Math.random() * 0.8; this.size = 1 + Math.random() * 3; this.opacity = 0.05 + Math.random() * 0.2; }
+                update() { this.y -= this.speed; if(this.y < -10) this.reset(); }
+                draw() { ctx.fillStyle = `rgba(255,255,255,${this.opacity})`; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI*2); ctx.fill(); }
+            }
+            for(let i=0; i<80; i++) particles.push(new Particle());
+            const animate = () => { ctx.clearRect(0,0,w,h); particles.forEach(p => { p.update(); p.draw(); }); requestAnimationFrame(animate); };
+            animate();
+        }
+    </script>
+</body>
+</html>
